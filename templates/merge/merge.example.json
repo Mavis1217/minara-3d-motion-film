@@ -1,0 +1,16 @@
+{
+  "intro": "intro.mp4",
+  "body": "body.mp4",
+  "outro": "outro.mp4",
+  "intro_audio": "intro_audio.wav",
+  "body_audio": "body_audio.wav",
+  "outro_audio": "outro_audio.wav",
+  "music": "jazz.wav",
+  "music_gain": 0.22,
+  "fps": 60,
+  "transition": 0.6,
+  "ending_seconds": 2.6,
+  "logo_fade": 0.9,
+  "size": [1920, 1080],
+  "output": "delivery/Minara-Cloud-Sandbox-1920x1080-60fps.mp4"
+}

@@ -1,0 +1,9 @@
+templates/assets/*.png
+templates/out/
+templates/stills/
+templates/audio/*.wav
+templates/audio/*.mp3
+*.mp4
+*.mov
+__pycache__/
+.DS_Store

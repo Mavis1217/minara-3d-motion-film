@@ -1,0 +1,816 @@
+<!doctype html>
+<!-- Cloud sandbox film, UI part (K4–K11 + end card). Film time 6.5s → 28.9s.
+     window.seek(t) draws film time t deterministically. ?t=12.3 shows one frame. ?overlay=k1-light|k1-dark draws the K1 headline alone on transparent. -->
+<html lang="en"><head><meta charset="utf-8"><title>Cloud sandbox — UI film</title>
+<style>
+@font-face{font-family:'Geist';src:url(fonts/Geist-Regular.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Geist';src:url(fonts/Geist-Medium.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Geist';src:url(fonts/Geist-SemiBold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'Geist';src:url(fonts/Geist-Bold.woff2) format('woff2');font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#F2F2F2;color:#15171A;
+  font-family:'Geist',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+html.transparent,body.transparent{background:transparent}
+.abs{position:absolute}
+.scene{position:absolute;inset:0;overflow:hidden}
+#grid{position:absolute;inset:-64px;background-image:radial-gradient(circle,rgba(21,23,26,.10) 1.6px,transparent 2px);background-size:32px 32px}
+#vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(242,242,242,0) 35%,rgba(242,242,242,.85) 80%)}
+.ost{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-0.02em;color:#15171A}
+.cap{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:44px;font-weight:500;color:#15171A}
+.tag{position:absolute;right:40px;bottom:26px;font-size:20px;color:#9a9a9a}
+.av{border-radius:50%;object-fit:cover;display:block}
+
+/* ---------- S2 phone ---------- */
+#glow{position:absolute;left:960px;top:520px;width:1100px;height:1100px;margin:-550px 0 0 -550px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 35%,rgba(255,255,255,0) 68%)}
+.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(21,23,26,.07)}
+.node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:18px}
+.nlabel{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:500;color:#6b6b6b;background:#fff;border:1px solid #E6E6E6;
+  border-radius:22px;height:44px;padding:0 18px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.mini{width:220px;height:150px;border-radius:24px;background:#15171A;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.mini .ln{position:absolute;left:24px;height:7px;border-radius:4px;background:#2E3136}
+.mini .led{position:absolute;right:24px;bottom:24px;width:14px;height:14px;border-radius:50%}
+.pillc{position:absolute;height:64px;border-radius:18px;background:#fff;border:1px solid #E6E6E6;display:flex;align-items:center;gap:14px;
+  padding:0 22px 0 16px;font-size:24px;font-weight:500;color:#15171A;box-shadow:0 12px 30px rgba(0,0,0,.07);white-space:nowrap}
+.pillc .ic{width:34px;height:34px;border-radius:10px;background:#F0F0F0;display:flex;align-items:center;justify-content:center}
+#phoneWrap{position:absolute;left:960px;top:510px;width:0;height:0}
+.phone{position:absolute;left:-220px;top:-450px;width:440px;height:900px;border-radius:66px;background:#15171A;padding:16px;
+  box-shadow:0 50px 100px rgba(0,0,0,.22),0 0 0 2px #2a2d33 inset}
+.scr{position:relative;width:100%;height:100%;border-radius:50px;overflow:hidden;background:#fff}
+.island{position:absolute;left:50%;top:14px;width:118px;height:34px;margin-left:-59px;border-radius:17px;background:#000;z-index:50}
+.sb{position:absolute;left:0;right:0;top:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:6px 36px 0 40px;
+  font-size:19px;font-weight:600;z-index:40}
+.sb .r{display:flex;gap:7px;align-items:center}
+#home{position:absolute;inset:0;background:linear-gradient(165deg,#24284A 0%,#4B3F78 38%,#B0688A 72%,#F0A97E 100%)}
+#home .blob{position:absolute;border-radius:50%;filter:blur(30px)}
+.apps{position:absolute;left:30px;right:30px;top:120px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:30px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:rgba(255,255,255,.92);font-weight:500}
+.app .t{width:74px;height:74px;border-radius:20px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+.app .t i{display:block;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.75)}
+.dock{position:absolute;left:18px;right:18px;bottom:18px;height:104px;border-radius:36px;background:rgba(255,255,255,.22);display:flex;justify-content:space-around;align-items:center;padding:0 14px}
+.dock .t{width:74px;height:74px;border-radius:20px;background:rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}
+.dock .t i{display:block;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.75)}
+#mIcon .t{background:#fff;padding:8px}
+#mIcon .t img{width:58px;height:58px}
+#tapRip{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.55)}
+#app{position:absolute;inset:0;background:#fff;overflow:hidden}
+#splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+#splash .av{width:150px;height:150px}
+#spin{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px}
+#splash .tt{font-size:27px;font-weight:600;margin-top:40px}
+#splash .bb{font-size:20px;color:#8a8a8a;margin-top:-18px}
+#chat{position:absolute;inset:0}
+.chd{position:absolute;left:0;right:0;top:60px;height:76px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid #EFEFEF}
+.chd .tl{font-size:21px;white-space:nowrap;font-weight:600;flex:1}
+.chd .av{width:38px;height:38px}
+.bu{position:absolute;right:20px;top:200px;max-width:320px;background:#F0F0F0;border-radius:22px 22px 6px 22px;padding:14px 18px;font-size:21px;line-height:1.36}
+.ba{position:absolute;left:20px;right:24px;top:314px;display:flex;gap:12px;font-size:21px;line-height:1.45}
+.ba .av{width:38px;height:38px;flex:0 0 38px}
+.card{position:absolute;left:70px;right:24px;top:500px;border:1px solid #E8E8E8;border-radius:20px;padding:16px 18px;background:#FAFAFA}
+.card .h{font-size:19px;font-weight:600;color:#6b6b6b;margin-bottom:10px;letter-spacing:.01em}
+.card .it{display:flex;gap:12px;align-items:center;font-size:19px;padding:6px 0}
+.card .ck{width:26px;height:26px;border-radius:50%;background:#E6F6EE;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
+.cp{position:absolute;left:18px;right:18px;bottom:30px;height:68px;border:1.5px solid #E2E2E2;border-radius:34px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 10px 0 24px;font-size:22px;color:#a0a0a0;background:#fff}
+.cp .send{width:48px;height:48px;border-radius:50%;background:#15171A;display:flex;align-items:center;justify-content:center}
+.homeInd{position:absolute;left:50%;bottom:9px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#15171A;z-index:45}
+
+/* ---------- machine ---------- */
+.mach{position:absolute;width:420px;height:300px;border-radius:32px;background:#15171A;box-shadow:0 40px 90px rgba(0,0,0,.22)}
+.mach .ln{position:absolute;left:44px;height:10px;border-radius:5px;background:#2E3136;overflow:hidden}
+.mach .ln b{position:absolute;top:0;bottom:0;width:90px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16),rgba(255,255,255,0))}
+.mach .led{position:absolute;right:44px;bottom:44px;width:18px;height:18px;border-radius:50%;background:#3a3d42}
+.mach .halo{position:absolute;right:53px;bottom:53px;width:0;height:0}
+.mach .halo i{position:absolute;border-radius:50%;border:2px solid #07B56A}
+.gmach{position:absolute;width:210px;height:150px;border-radius:20px;border:2px dashed rgba(21,23,26,.13)}
+
+/* ---------- S4 desktop + browser ---------- */
+#wall{position:absolute;inset:0;background:linear-gradient(135deg,#E7ECEA 0%,#EEEDF3 45%,#F4EFE8 100%);overflow:hidden}
+#wall .blob{position:absolute;border-radius:50%;filter:blur(60px)}
+.menubar{position:absolute;left:0;right:0;top:0;height:36px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);display:flex;align-items:center;
+  justify-content:space-between;padding:0 22px;font-size:17px;color:#2a2a2a;border-bottom:1px solid rgba(0,0,0,.04)}
+.menubar .l,.menubar .r{display:flex;gap:26px;align-items:center}
+.win{position:absolute;left:260px;top:100px;width:1400px;height:800px;background:#fff;border-radius:28px;
+  box-shadow:0 40px 100px rgba(30,35,45,.16),0 0 0 1px rgba(0,0,0,.04);overflow:hidden}
+.bar{height:64px;background:#F7F7F7;border-bottom:1px solid #E6E6E6;display:flex;align-items:center;padding:0 24px;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%}
+.url{margin-left:24px;height:40px;flex:0 0 520px;border-radius:20px;background:#EDEDED;display:flex;align-items:center;gap:10px;padding:0 20px;font-size:22px;color:#555}
+.side{position:absolute;left:0;top:64px;bottom:0;width:300px;border-right:1px solid #EEE;padding:22px 22px}
+.side .brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;margin:4px 6px 22px}
+.side .brand img{width:38px;height:38px}
+.side .it{height:48px;border-radius:12px;display:flex;align-items:center;padding:0 16px;font-size:22px;color:#8a8a8a;margin-bottom:8px}
+.side .it.on{background:#F0F0F0;color:#15171A;font-weight:500}
+.main{position:absolute;left:300px;right:0;top:64px;bottom:0}
+.ph{position:absolute;left:56px;top:40px;font-size:48px;font-weight:700;letter-spacing:-0.02em}
+.tabs{position:absolute;left:56px;top:118px;display:flex;gap:10px}
+.tabs span{height:52px;padding:0 24px;border-radius:26px;font-size:24px;display:flex;align-items:center;color:#8a8a8a}
+.tabs span.on{background:#15171A;color:#fff}
+.sec{position:absolute;left:56px;top:210px;font-size:28px;font-weight:600}
+.tbl{position:absolute;left:56px;right:56px;top:262px;border-top:1px solid #EEE}
+.tr{display:grid;grid-template-columns:1.1fr .8fr .9fr 1.3fr 2fr;align-items:center;height:76px;border-bottom:1px solid #EEE;font-size:28px;overflow:hidden}
+.tr.h{height:56px;font-size:22px;color:#8a8a8a}
+.sym{display:flex;align-items:center;gap:12px;font-weight:600}
+.coin{width:34px;height:34px;border-radius:50%;background:#F7931A;color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;height:36px;padding:0 14px;border-radius:8px;font-size:22px;font-weight:600;align-items:center;font-style:normal}
+.long{background:#E6F6EE;color:#07B56A}
+.up{color:#07B56A}
+.acts{display:flex;gap:10px;justify-content:flex-end}
+.acts span{height:46px;padding:0 18px;border-radius:10px;border:1.5px solid #D6D6D6;font-size:22px;display:flex;align-items:center}
+.acts span.hot{background:#15171A;color:#fff;border-color:#15171A}
+.banner{position:absolute;top:40px;right:56px;display:flex;align-items:center;gap:14px;background:#F5F5F5;border:1px solid #E2E2E2;
+  border-radius:12px;padding:10px 12px 10px 18px;font-size:24px;white-space:nowrap}
+.banner .off{width:12px;height:12px;border-radius:50%;background:#B5B5B5}
+.btn{height:64px;padding:0 34px;border-radius:14px;background:#15171A;color:#fff;font-size:26px;font-weight:600;display:inline-flex;align-items:center;gap:12px}
+.banner .btn{height:44px;padding:0 18px;font-size:20px;border-radius:10px}
+.btn.ghost{background:#fff;color:#15171A;border:1.5px solid #D6D6D6}
+#bannerRing{position:absolute;inset:-3px;border-radius:15px;border:3px solid rgba(21,23,26,.0)}
+.shade{position:absolute;inset:0;background:rgba(21,23,26,.28)}
+.dlg{position:absolute;left:960px;top:500px;width:640px;background:#fff;border-radius:24px;padding:36px 40px;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+.dlg h3{font-size:40px;font-weight:700;letter-spacing:-0.01em;margin-bottom:26px}
+.row{display:flex;justify-content:space-between;font-size:28px;padding:12px 0;color:#6b6b6b}
+.row b{color:#15171A;font-weight:600}
+.field{height:68px;border:1.5px solid #E2E2E2;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:28px;margin:8px 0 22px}
+.slider{position:relative;height:40px;margin:0 14px 18px}
+.slider .base{position:absolute;left:0;right:0;top:18px;height:6px;border-radius:3px;background:#E6E6E6}
+.slider .fill{position:absolute;left:0;top:18px;height:6px;border-radius:3px;background:#15171A}
+.slider .tick{position:absolute;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #D0D0D0}
+.slider .tick.on{border-color:#15171A;background:#15171A}
+.slider .kn{position:absolute;top:7px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#fff;border:3px solid #15171A;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.marks{display:flex;justify-content:space-between;font-size:20px;color:#9a9a9a;margin:0 0 22px}
+.dbtns{display:flex;gap:14px;justify-content:flex-end;margin-top:22px}
+.toast{position:absolute;right:48px;bottom:44px;background:#15171A;color:#fff;border-radius:16px;padding:22px 28px;font-size:28px;display:flex;gap:14px;align-items:center;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.empty{position:absolute;left:56px;right:56px;top:350px;text-align:center;font-size:30px;color:#8a8a8a}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:90}
+#click{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid rgba(21,23,26,.5);z-index:89}
+
+/* ---------- AIGC placeholders + VO strip (preview only) ---------- */
+#aigBg{position:absolute;inset:0;background:linear-gradient(160deg,#2a2d3a,#4a4058 60%,#7a5a5a)}
+#aigNote{position:absolute;left:60px;bottom:40px;font-size:26px;color:rgba(255,255,255,.7);font-weight:600;letter-spacing:.04em}
+#aigDesc{position:absolute;left:160px;right:160px;top:50%;transform:translateY(-50%);text-align:center;font-size:46px;line-height:1.4;color:#fff;font-weight:500}
+#voStrip{position:absolute;left:40px;top:24px;max-width:1100px;font-size:24px;font-weight:600;color:#fff;background:rgba(21,23,26,.78);border-radius:10px;padding:8px 16px;z-index:200}
+/* ---------- v4: 3D camera ---------- */
+.scene{perspective:2300px;perspective-origin:50% 46%}
+.cam{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%}
+.cam > *{transform-style:preserve-3d}
+.ovl{position:absolute;inset:0;pointer-events:none}
+#phoneWrap{transform-style:preserve-3d}
+#phoneTilt{transform-style:flat}
+#phoneTilt{position:absolute;left:-220px;top:-450px;width:440px;height:900px}
+#phoneTilt .phone,#phoneTilt .pedge{left:0;top:0}
+.pedge{position:absolute;left:-220px;top:-450px;width:440px;height:900px;border-radius:66px}
+.pedge{background:linear-gradient(90deg,#3a3d44,#1b1d21 30%,#0e0f12 70%,#2c2f35)}
+.phone{box-shadow:0 0 0 2px #2a2d33 inset,0 0 0 1.5px #4a4e57}
+#glare{position:absolute;inset:-20%;z-index:60;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.22) 47%,rgba(255,255,255,.06) 53%,rgba(255,255,255,0) 60%)}
+#phShadow{position:absolute;left:960px;top:980px;width:520px;height:70px;margin-left:-260px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(21,23,26,.22),rgba(21,23,26,0) 70%);filter:blur(6px)}
+/* ---------- v5: concrete selling points ---------- */
+#nMach .mini{width:260px;height:176px}
+.okb{width:26px;height:26px;border-radius:50%;background:#E6F6EE;display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px}
+.chip{position:absolute;height:72px;border-radius:20px;background:#fff;border:1px solid #E6E6E6;display:flex;align-items:center;gap:14px;
+  padding:0 18px 0 14px;font-size:24px;font-weight:500;color:#15171A;box-shadow:0 14px 34px rgba(0,0,0,.08);white-space:nowrap}
+.chip .ic{width:42px;height:42px;border-radius:12px;background:#F2F2F2;display:flex;align-items:center;justify-content:center}
+.chip .sy{font-size:18px;color:#07B56A;font-weight:600;margin-left:8px;display:flex;align-items:center;gap:6px}
+#syncHd{position:absolute;left:1250px;top:300px;font-size:19px;font-weight:600;letter-spacing:.08em;color:#9a9a9a}
+.fly{position:absolute;left:0;top:0;width:200px;height:58px;border-radius:18px;background:#fff;border:1px solid #E4E4E4;box-shadow:0 10px 26px rgba(0,0,0,.10)}
+.fly i{position:absolute;left:18px;height:8px;border-radius:4px;background:#D9D9D9}
+.sys{position:absolute;left:0;right:0;top:150px;display:flex;justify-content:center}
+.sys span{font-size:16px;color:#8a8a8a;background:#F5F5F5;border-radius:12px;padding:6px 12px;display:flex;gap:6px;align-items:center}
+/* S3 */
+.gmach{background:#DCDDE1 !important;border:none !important}
+.gmach:after{content:"";position:absolute;left:22px;top:24px;width:96px;height:8px;border-radius:4px;background:#C9CACF;box-shadow:0 18px 0 -1px #C9CACF}
+.owner{position:absolute;right:-26px;top:-26px;width:76px;height:76px;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.2);overflow:hidden;background:#fff}
+.owner img{width:100%;height:100%}
+.ftag{position:absolute;height:62px;border-radius:31px;background:#fff;border:1px solid #E4E4E4;display:flex;align-items:center;gap:12px;padding:0 24px 0 14px;
+  font-size:24px;font-weight:600;color:#15171A;box-shadow:0 14px 34px rgba(0,0,0,.08);white-space:nowrap}
+.ftag .ic{width:36px;height:36px;border-radius:50%;background:#15171A;color:#fff;display:flex;align-items:center;justify-content:center}
+#vault{position:absolute;left:1120px;top:730px;width:150px;height:120px;border-radius:22px;background:linear-gradient(160deg,#3a3d44,#1d1f23);box-shadow:0 24px 50px rgba(0,0,0,.2)}
+#vault .dial{position:absolute;left:46px;top:31px;width:58px;height:58px;border-radius:50%;border:4px solid #6d717a}
+#vault .dial:after{content:"";position:absolute;left:23px;top:-2px;width:4px;height:20px;border-radius:2px;background:#9aa0aa}
+#vlab{position:absolute;left:1120px;top:862px;width:150px;text-align:center;font-size:18px;color:#8a8a8a;font-weight:500}
+#key{position:absolute;left:0;top:0;width:54px;height:54px}
+/* S4 */
+#agentCard{position:absolute;left:96px;top:420px;width:440px;border-radius:26px;background:#fff;border:1px solid #E4E4E4;box-shadow:0 30px 70px rgba(30,35,45,.18);padding:22px 24px 24px}
+#agentCard .hd{display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:700}
+#acSt{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:600;color:#6b6b6b;background:#F2F2F2;border-radius:16px;padding:6px 14px;position:relative}
+#acSt i{width:10px;height:10px;border-radius:50%;background:#B5B5B5}
+#acRing{position:absolute;inset:-6px;border-radius:22px;border:2px solid rgba(21,23,26,.35);opacity:0}
+#agentCard .mm{margin:20px 0 16px;height:150px;border-radius:20px;background:#2A2C31;position:relative;overflow:hidden}
+#agentCard .mm .ln{position:absolute;left:24px;height:8px;border-radius:4px;background:#3A3D43}
+#agentCard .mm .zz{position:absolute;right:26px;top:18px;font-weight:700;color:#7d818a}
+#agentCard .sub{font-size:23px;color:#8a8a8a;line-height:1.35}
+#exNode{position:absolute;left:1650px;top:150px;width:140px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#exNode .c{width:118px;height:118px;border-radius:34px;background:#15171A;display:flex;align-items:center;justify-content:center;box-shadow:0 24px 50px rgba(0,0,0,.22)}
+#exNode .l{font-size:21px;font-weight:600;color:#6b6b6b;background:#fff;border:1px solid #E4E4E4;border-radius:16px;padding:6px 14px;white-space:nowrap}
+#exOk{position:absolute;left:1580px;top:340px;width:240px;display:flex;justify-content:center}
+#exOk span{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:600;color:#07B56A;background:#E6F6EE;border-radius:16px;padding:8px 16px}
+/* S5 */
+.exn{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:28px;background:#15171A;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 44px rgba(0,0,0,.18)}
+#clk{position:absolute;left:1205px;top:400px;height:56px;border-radius:28px;background:#fff;border:1px solid #E4E4E4;box-shadow:0 12px 30px rgba(0,0,0,.08);
+  display:flex;align-items:center;gap:12px;padding:0 22px 0 16px;font-size:28px;font-weight:600}
+#k10lap{position:absolute;left:110px;top:500px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.chips11{display:flex;justify-content:center;gap:18px}
+.chips11 > span{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:500;color:#15171A;background:#fff;border:1px solid #E4E4E4;border-radius:30px;padding:12px 24px;box-shadow:0 10px 26px rgba(0,0,0,.06)}
+/* ---------- S5 ---------- */
+#chartGrid{position:absolute;left:200px;right:200px;top:700px;height:240px}
+#chartGrid i{position:absolute;left:0;right:0;height:1px;background:rgba(21,23,26,.07)}
+.sring{position:absolute;border-radius:50%;border:2px solid rgba(21,23,26,.12)}
+</style></head><body>
+<div id="bgLayer"><div id="grid"></div><div id="vign"></div></div>
+
+<!-- ======================= S2: phone (6.5–11.5) ======================= -->
+<section class="scene" id="S2">
+  <div id="glow"></div>
+  <div class="ring" id="r1" style="left:960px;top:510px"></div>
+  <div class="ring" id="r2" style="left:960px;top:510px"></div>
+  <svg class="abs" id="links" width="1920" height="1080" style="left:0;top:0">
+    <path id="lkHome" d="M380 640 L380 470" fill="none" stroke="#BDBDBD" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <path id="lkPhone" d="M500 345 C 600 345, 640 420, 742 420" fill="none" stroke="#15171A" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <g id="flow"></g><circle id="sigUp" r="8" fill="#F2A33A"/><circle id="sigUp2" r="8" fill="#F2A33A"/>
+  </svg>
+  <div class="node" id="nMach" style="left:250px;top:150px">
+    <div class="mini"><div class="ln" style="top:30px;right:24px"></div><div class="ln" style="top:50px;right:90px"></div><div class="ln" style="top:70px;right:120px"></div>
+      <svg style="position:absolute;left:24px;bottom:20px" width="26" height="28" viewBox="0 0 24 26" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="11" width="18" height="13" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div class="led" id="miniLed"></div></div>
+    <div class="nlabel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>Your agent · Cloud</div>
+  </div>
+  <div class="node" id="nLap" style="left:262px;top:700px">
+    <svg width="236" height="110" viewBox="0 0 236 110">
+      <rect x="24" y="40" width="188" height="16" rx="5" fill="#CFCFCF"/>
+      <rect x="6" y="56" width="224" height="20" rx="8" fill="#BDBDBD"/>
+      <rect x="92" y="56" width="52" height="6" rx="3" fill="#A9A9A9"/>
+      <g id="zz" fill="#9a9a9a" font-family="Geist" font-weight="700"><text x="168" y="30" font-size="22">z</text><text x="186" y="16" font-size="16">z</text></g>
+    </svg>
+    <div class="nlabel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>Laptop · Off</div>
+  </div>
+<div id="syncHd">SYNCED FROM THE CLOUD</div>
+  <div class="chip" id="pc1" style="left:1250px;top:340px"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Conversations<span class="sy"><span class="okb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Synced</span></div>
+  <div class="chip" id="pc2" style="left:1250px;top:432px"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Personalization<span class="sy"><span class="okb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Synced</span></div>
+  <div class="chip" id="pc3" style="left:1250px;top:524px"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></span>Watchlist<span class="sy"><span class="okb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Synced</span></div>
+  <div class="fly" id="fly0"><i style="top:16px;width:150px"></i><i style="top:34px;width:96px"></i></div><div class="fly" id="fly1"><i style="top:16px;width:164px"></i><i style="top:34px;width:120px"></i></div><div class="fly" id="fly2"><i style="top:16px;width:128px"></i><i style="top:34px;width:80px"></i></div>
+  <div id="phoneWrap"><div class="phone"><div class="scr">
+    <div class="island"></div>
+    <div class="sb" id="sb"><span>8:12</span><span class="r">
+      <svg width="24" height="16" viewBox="0 0 24 16"><g fill="currentColor"><rect x="0" y="11" width="4" height="5" rx="1"/><rect x="6" y="8" width="4" height="8" rx="1"/><rect x="12" y="4" width="4" height="12" rx="1"/><rect x="18" y="0" width="4" height="16" rx="1"/></g></svg>
+      <svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 5.5a13 13 0 0 1 18 0M5 9a8.5 8.5 0 0 1 12 0M8.2 12.4a4 4 0 0 1 5.6 0"/></svg>
+      <svg width="34" height="17" viewBox="0 0 34 17"><rect x="1" y="1" width="28" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6"/><rect x="3.5" y="3.5" width="19" height="10" rx="2.5" fill="currentColor"/><rect x="30.5" y="6" width="2.5" height="5" rx="1.2" fill="currentColor" fill-opacity=".45"/></svg>
+    </span></div>
+    <div id="home">
+      <div class="blob" style="left:-80px;top:80px;width:300px;height:300px;background:#7B6BC4;opacity:.55"></div>
+      <div class="blob" style="left:200px;top:520px;width:320px;height:320px;background:#FFC08A;opacity:.5"></div>
+      <div class="apps">
+        <div class="app"><div class="t"><i></i></div>Mail</div><div class="app"><div class="t"><i style="border-radius:50%"></i></div>Camera</div><div class="app"><div class="t"><i></i></div>Notes</div><div class="app"><div class="t"><i style="border-radius:50%"></i></div>Clock</div>
+        <div class="app"><div class="t"><i style="border-radius:50%"></i></div>Maps</div><div class="app"><div class="t"><i></i></div>Photos</div><div class="app" id="mIcon"><div class="t"><img class="av" src="assets/minara-logo.png"></div>Minara</div><div class="app"><div class="t"><i></i></div>Music</div>
+        <div class="app"><div class="t"><i></i></div>Files</div><div class="app"><div class="t"><i style="border-radius:50%"></i></div>Weather</div><div class="app"><div class="t"><i></i></div>Calendar</div><div class="app"><div class="t"><i style="border-radius:50%"></i></div>Settings</div>
+      </div>
+      <div class="dock"><div class="t"><i></i></div><div class="t"><i></i></div><div class="t"><i></i></div><div class="t"><i></i></div></div>
+      <div id="tapRip"></div>
+    </div>
+    <div id="app">
+      <div id="splash">
+        <div id="avWrap" style="position:relative;width:150px;height:150px"><svg id="spin" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#EEEEEE" stroke-width="5"/>
+          <circle id="spinArc" cx="100" cy="100" r="92" fill="none" stroke="#15171A" stroke-width="5" stroke-linecap="round" stroke-dasharray="130 450"/></svg>
+        <img class="av" src="assets/minara-logo.png"></div>
+        <div class="tt" id="spT">Waking your agent</div>
+        <div class="bb" id="spB">Usually a few seconds.</div>
+      </div>
+      <div id="chat">
+        <div class="sys" id="sysc"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>Continued from your desktop · 9:41 AM</span></div>
+        <div class="chd" id="chd"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15171A" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+          <img class="av" src="assets/minara-logo.png"><div class="tl">NVDA earnings sizing</div>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#15171A"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
+        <div class="bu" id="bu">How should I size an NVDA position into earnings?</div>
+        <div class="ba" id="ba"><img class="av" src="assets/minara-logo.png"><div>Keep it small going in. Earnings can gap the price either way, so set the size by how much you're willing to lose on one move.</div></div>
+        <div class="card" id="card"><div class="h">SIZING PLAN</div>
+          <div class="it" id="ci1"><span class="ck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Start small before the report</div>
+          <div class="it" id="ci2"><span class="ck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Cap the loss on one move</div>
+          <div class="it" id="ci3"><span class="ck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Add after, if the setup holds</div>
+        </div>
+        <div class="cp" id="cpx"><span>Ask Minara…</span><span class="send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>
+      </div>
+    </div>
+    <div class="homeInd" id="homeInd"></div>
+  </div></div></div>
+  <div class="cap" id="cap5" style="bottom:34px">Right where you left it.</div>
+</section>
+
+<!-- ======================= S3: private (11.5–14.5) ======================= -->
+<section class="scene" id="S3">
+  <div id="ghosts"></div>
+  <svg class="abs" width="1920" height="1080" style="left:0;top:0"><line id="k6line" x1="740" y1="500" x2="1000" y2="500" stroke="#15171A" stroke-width="4" stroke-linecap="round"/>
+    <circle id="k6pulse" r="9" fill="#07B56A"/></svg>
+  <div class="sring" id="avR" style="left:620px;top:500px"></div>
+  <img class="av abs" id="k6av" src="assets/minara-logo.png" style="left:520px;top:400px;width:200px;height:200px;box-shadow:0 20px 50px rgba(0,0,0,.15)">
+  <div class="mach" id="k6m" style="left:1000px;top:350px"><div class="owner"><img src="assets/minara-logo.png"></div>
+    <div class="ln" style="top:60px;right:44px"><b></b></div><div class="ln" style="top:94px;right:160px"><b></b></div><div class="ln" style="top:128px;right:220px"><b></b></div>
+    <svg style="position:absolute;left:44px;bottom:36px" width="40" height="44" viewBox="0 0 24 26" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="11" width="18" height="13" rx="3"/><path id="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <div class="halo"><i></i><i></i></div><div class="led"></div>
+  </div>
+  <div class="ftag" id="tg1" style="left:1470px;top:372px"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="13" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Not shared</div>
+  <div class="ftag" id="tg2" style="left:1470px;top:452px"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>One per account</div>
+  <div class="ftag" id="tg3" style="left:1470px;top:532px"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3M16 7l3 3"/></svg></span>Credentials encrypted</div>
+  <div id="vault"><div class="dial" id="dial"></div></div><div id="vlab">Kept separately</div>
+  <svg id="key" viewBox="0 0 24 24" fill="none" stroke="#15171A" stroke-width="2.4" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5" fill="#fff"/><path d="M10.7 12.3L20 3M16 7l3 3M18 5l2 2"/></svg>
+  <div class="ost" id="h6" style="top:190px;font-size:80px">A private computer, just yours.</div>
+</section>
+
+<!-- ======================= S4: desktop + web (14.5–21.5) ======================= -->
+<section class="scene" id="S4">
+  <div id="wall">
+    <div class="blob" style="left:-200px;top:-150px;width:900px;height:700px;background:#D3E6DD;opacity:.9"></div>
+    <div class="blob" style="left:1100px;top:-200px;width:1000px;height:800px;background:#E2DCF0;opacity:.9"></div>
+    <div class="blob" style="left:500px;top:650px;width:1100px;height:700px;background:#F3E3D0;opacity:.85"></div>
+    <svg class="abs" width="1920" height="1080" style="left:0;top:0;opacity:.5" fill="none" stroke="#ffffff" stroke-width="2">
+      <path d="M-50 860 C 300 760, 600 980, 960 870 S 1600 760, 1980 860"/><path d="M-50 900 C 320 800, 620 1020, 980 910 S 1620 800, 1980 900"/>
+      <path d="M-50 940 C 340 840, 640 1060, 1000 950 S 1640 840, 1980 940"/></svg>
+  </div>
+  <div class="menubar"><div class="l"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#2a2a2a"/></svg><b style="font-weight:600">Browser</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+    <div class="r"><svg width="20" height="15" viewBox="0 0 22 16" fill="none" stroke="#2a2a2a" stroke-width="2.2" stroke-linecap="round"><path d="M2 5.5a13 13 0 0 1 18 0M5 9a8.5 8.5 0 0 1 12 0M8.2 12.4a4 4 0 0 1 5.6 0"/></svg>
+      <svg width="30" height="15" viewBox="0 0 34 17"><rect x="1" y="1" width="28" height="15" rx="4.5" fill="none" stroke="#2a2a2a" stroke-opacity=".5" stroke-width="1.6"/><rect x="3.5" y="3.5" width="15" height="10" rx="2.5" fill="#2a2a2a"/></svg><span>Tue 9:06 PM</span></div></div>
+  <div class="win" id="win"><div class="bar"><i class="dot" style="background:#EC6A5E"></i><i class="dot" style="background:#F4BF4F"></i><i class="dot" style="background:#61C554"></i>
+      <div class="url"><svg width="16" height="18" viewBox="0 0 24 26" fill="none" stroke="#777" stroke-width="2.4"><rect x="3" y="11" width="18" height="13" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>minara.ai</div></div>
+    <div class="side"><div class="brand"><img class="av" src="assets/minara-logo.png">Minara</div><div class="it">Chat</div><div class="it on">Portfolio</div><div class="it">Markets</div><div class="it">Automations</div></div>
+    <div class="main" id="main">
+      <div class="ph">Portfolio</div>
+      <div class="tabs"><span>Overview</span><span>Spot</span><span class="on">Perps</span><span>Strategies</span><span>Stats</span></div>
+      <div class="sec">Open positions</div>
+      <div class="tbl">
+        <div class="tr h"><span>Symbol</span><span>Side</span><span>Size</span><span>Unrealized PnL</span><span></span></div>
+        <div class="tr" id="btcRow"><span class="sym"><span class="coin">₿</span>BTC</span><span><i class="pill long">Long</i></span><span>0.50</span><span class="up">+$650.00</span>
+          <span class="acts"><span>TP/SL</span><span class="hot" id="mktBtn">Market</span><span>Limit</span></span></div>
+      </div>
+      <div class="empty" id="empty">No open perpetual positions</div>
+      <div class="banner" id="banner"><i class="off"></i><span>Your agent hasn't been started</span><span class="btn">Start agent</span><i id="bannerRing"></i></div>
+      <div class="toast" id="toast"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="2.6" stroke-linecap="round"><path id="tick" d="M5 12.5l4.5 4.5L19 7.5" stroke-dasharray="22" stroke-dashoffset="22"/></svg>Market close order accepted.</div>
+    </div>
+    <div class="shade" id="shade"></div>
+    <div class="dlg" id="dlg">
+      <h3>Market Close</h3>
+      <div class="row"><span>Position size</span><b>0.50 BTC</b></div>
+      <div class="row"><span>Price</span><b>Market price</b></div>
+      <div class="row" style="padding-bottom:0"><span>Quantity</span></div>
+      <div class="field"><b style="font-weight:600" id="qty">0.00</b><span style="color:#9a9a9a" id="pct">0%</span></div>
+      <div class="slider" id="slider"><div class="base"></div><div class="fill" id="sfill"></div>
+        <i class="tick" style="left:0%"></i><i class="tick" style="left:20%"></i><i class="tick" style="left:40%"></i><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i><i class="tick" style="left:100%"></i>
+        <div class="kn" id="knob"></div></div>
+      <div class="marks"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+      <div class="row"><span>Estimated PnL</span><b class="up" id="epnl">+$0.00</b></div>
+      <div class="dbtns"><span class="btn ghost">Cancel</span><span class="btn" id="confirmBtn"><svg id="subSpin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" style="display:none"><path d="M12 3a9 9 0 1 0 9 9"/></svg><span id="confirmTxt">Confirm close</span></span></div>
+    </div>
+  </div>
+  <div id="agentCard"><div class="hd"><span>Agent</span><span id="acSt"><i></i><b id="acTx" style="font-weight:600">Off</b><em id="acRing"></em></span></div>
+    <div class="mm"><div class="ln" style="top:28px;width:200px"></div><div class="ln" style="top:52px;width:130px"></div><div class="ln" style="top:76px;width:90px"></div>
+      <div class="zz" id="aczz"><span style="font-size:24px">z</span><span style="font-size:17px;vertical-align:top">z</span></div></div>
+    <div class="sub">Your agent hasn't been started</div></div>
+  <svg class="abs" id="route" width="1920" height="1080" style="left:0;top:0;overflow:visible"><path id="routeP" fill="none" stroke="#07B56A" stroke-width="4" stroke-linecap="round"/>
+    <circle id="routeD" r="9" fill="#07B56A"/><circle id="routeG" r="22" fill="#07B56A" fill-opacity=".18"/></svg>
+  <div id="exNode"><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 5v3M17 17v3"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="8" width="4" height="9" rx="1"/></svg></div><div class="l">Exchange</div></div>
+  <div id="exOk"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Order accepted</span></div>
+  <div id="click"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#15171A" stroke="#fff" stroke-width="1.2"/></svg>
+  <div class="cap" id="cap7">Your funds don't need it running.</div>
+  <div class="cap" id="cap9">Close a position anytime.</div>
+</section>
+
+<!-- ======================= S5: markets + name + end card (21.5–28.9) ======================= -->
+<section class="scene" id="S5">
+  <div id="chartGrid"><i style="top:0"></i><i style="top:60px"></i><i style="top:120px"></i><i style="top:180px"></i><i style="top:240px"></i></div>
+  <div id="k10">
+    <div class="mach" id="k10m" style="left:750px;top:380px">
+      <div class="ln" style="top:60px;right:44px"><b></b></div><div class="ln" style="top:94px;right:160px"><b></b></div><div class="ln" style="top:128px;right:220px"><b></b></div>
+      <div class="halo"><i></i><i></i><i></i></div><div class="led" style="background:#07B56A;box-shadow:0 0 18px #07B56A"></div>
+    </div>
+    <svg class="abs" width="1920" height="1080" style="left:0;top:0">
+      <defs><linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#15171A" stop-opacity="0"/><stop offset=".12" stop-color="#15171A" stop-opacity="1"/></linearGradient></defs>
+      <path id="mline2" d="M200 850 L380 838 L420 800 L470 862 L520 826 L700 836 L740 790 L790 858 L830 840 L1010 846 L1050 808 L1100 870 L1140 840 L1320 846 L1360 806 L1410 864 L1450 846 L1720 848" fill="none" stroke="#15171A" stroke-opacity=".14" stroke-width="3"/>
+      <path id="mline" d="M200 820 L380 820 L420 780 L460 836 L500 800 L660 800 L700 764 L740 824 L780 810 L960 810 L1000 770 L1040 830 L1080 804 L1260 804 L1300 776 L1340 828 L1380 812 L1720 812" fill="none" stroke="url(#fadeL)" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle id="mhead" r="8" fill="#07B56A"/><circle id="mheadG" r="20" fill="#07B56A" fill-opacity=".18"/>
+    </svg>
+    <svg class="abs" id="exLines" width="1920" height="1080" style="left:0;top:0"></svg>
+    <div class="exn" style="left:520px;top:430px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 5v3M17 17v3"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="8" width="4" height="9" rx="1"/></svg></div><div class="exn" style="left:480px;top:670px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 5v3M17 17v3"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="8" width="4" height="9" rx="1"/></svg></div>
+    <div class="exn" style="left:1420px;top:430px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 5v3M17 17v3"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="8" width="4" height="9" rx="1"/></svg></div><div class="exn" style="left:1460px;top:670px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 5v3M17 17v3"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="8" width="4" height="9" rx="1"/></svg></div>
+    <div id="clk"><span id="clkIc"></span><span id="clkT">20:12</span></div>
+    <div id="k10lap"><svg width="200" height="70" viewBox="0 0 236 80"><rect x="24" y="10" width="188" height="16" rx="5" fill="#CFCFCF"/><rect x="6" y="26" width="224" height="20" rx="8" fill="#BDBDBD"/>
+      <g id="zz2" fill="#9a9a9a" font-family="Geist" font-weight="700"><text x="196" y="8" font-size="20">z</text></g></svg>
+      <div class="nlabel">Laptop · Off</div></div>
+    <div class="ost" id="h10" style="top:200px;font-size:80px">Near the markets, around the clock.</div>
+  </div>
+  <div id="k11">
+    <div class="sring" id="br1" style="left:960px;top:340px"></div><div class="sring" id="br2" style="left:960px;top:340px"></div>
+    <img class="av abs" id="k11av" src="assets/minara-logo.png" style="left:880px;top:260px;width:160px;height:160px;box-shadow:0 16px 40px rgba(0,0,0,.14)">
+    <div class="ost" id="h11" style="top:470px;font-size:96px">Your agent's own cloud computer.</div>
+    <div class="ost" id="cta11" style="top:620px;font-size:60px;font-weight:600;color:#6b6b6b">Wake it on minara.ai</div>
+    <div class="ost" id="endName" style="top:470px;font-size:96px">Minara</div>
+    <div class="ost" id="endUrl" style="top:600px;font-size:44px;font-weight:500;color:#6b6b6b">minara.ai</div>
+    <div class="ost chips11" id="chips11" style="top:738px"><span><span class="okb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Same chat, any device</span><span><span class="okb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Just yours</span><span><span class="okb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07B56A" stroke-width="3.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Funds never wait</span></div>
+    <div class="ost" id="nfa" style="top:990px;font-size:22px;font-weight:500;color:#9a9a9a;letter-spacing:0">Not financial advice.</div>
+  </div>
+</section>
+
+<!-- K1 overlay (for compositing on the AIGC shot) -->
+<div class="ost" id="h1" style="top:860px;font-size:80px;display:none;z-index:150">Your agent's own cloud computer.</div>
+
+<section class="scene" id="AIG"><div id="aigBg"></div>
+  <div id="aigNote"></div><div id="aigDesc"></div></section>
+<div id="voStrip"></div>
+<div class="tag" id="tag">Illustrative data</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const p01=(t,a,b)=>clamp((t-a)/(b-a));
+const outQ=x=>1-Math.pow(1-x,4);              // minaraSnap stand-in: fast in, soft land
+const outC=x=>1-Math.pow(1-x,3);
+const inOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const outBack=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function S(el,o){for(const k in o)el.style[k]=o[k];}
+function show(el,v){el.style.display=v?'':'none';}
+// headline: rises 24px with snap in 0.5s from tin, fades out over 0.2s ending at tout
+function headline(el,t,tin,tout){
+  const a=outQ(p01(t,tin,tin+.5)), b=p01(t,tout-.2,tout);
+  S(el,{opacity:(a*(1-b)).toFixed(3),transform:`translateY(${(1-a)*24}px)`});
+}
+function caption(el,t,tin,tout){
+  const a=outC(p01(t,tin,tin+.35)), b=p01(t,tout-.2,tout);
+  S(el,{opacity:(a*(1-b)).toFixed(3),transform:`translateY(${(1-a)*14}px)`});
+}
+function rectOf(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r};}
+
+// ghosts for S3
+(function(){const g=$('ghosts');let h='';for(let r=0;r<4;r++)for(let c=0;c<7;c++){
+  const x=60+c*270+(r%2)*60,y=60+r*250; h+=`<div class="gmach" style="left:${x}px;top:${y}px" data-d="${((c*7+r*3)%11)/11}"></div>`;}
+  g.innerHTML=h;})();
+// flowing dots along the phone link
+(function(){const g=$('flow');let h='';for(let i=0;i<5;i++)h+=`<circle r="6" fill="#07B56A"/>`;g.innerHTML=h;})();
+const lkPhone=$('lkPhone'); let LKP=lkPhone.getTotalLength();
+const mline=$('mline'),ML=mline.getTotalLength(),mline2=$('mline2'),ML2=mline2.getTotalLength();
+mline.style.strokeDasharray=ML;mline2.style.strokeDasharray=ML2;
+
+/* ================= v4: restructure into camera rigs ================= */
+(function(){
+  // pull the dialog out of the window so it can float above it in depth
+  const dlg=$('dlg'); $('win').after(dlg);
+  for(const id of ['S2','S3','S4','S5']){
+    const sec=$(id), cam=document.createElement('div'), ovl=document.createElement('div');
+    cam.className='cam'; cam.id='cam'+id; ovl.className='ovl'; ovl.id='ovl'+id;
+    [...sec.querySelectorAll('.ost,.cap')].forEach(e=>ovl.appendChild(e));
+    [...sec.children].forEach(e=>{ if(e.id==='wall'||e.classList.contains('menubar')) return; cam.appendChild(e); });
+    sec.appendChild(cam); sec.appendChild(ovl);
+  }
+  // menubar sits on the wallpaper, not in the camera
+  // phone: tilt rig with a solid body (stacked edge layers) + glass glare
+  const ph=document.querySelector('.phone'), rig=document.createElement('div'); rig.id='phoneTilt';
+  ph.parentNode.insertBefore(rig,ph);
+  const e=document.createElement('div'); e.className='pedge'; e.id='pedge'; rig.appendChild(e);
+  rig.appendChild(ph);
+  const g=document.createElement('div'); g.id='glare'; document.querySelector('.scr').appendChild(g);
+  const sh=document.createElement('div'); sh.id='phShadow'; $('camS2').insertBefore(sh,$('phoneWrap'));
+})();
+const Z=(el,z)=>{el.style.translate=`0 0 ${z}px`;};   // depth layer, independent of the element's own transform
+// static depth for parallax
+Z($('glow'),-260); Z($('r1'),-160); Z($('r2'),-200); Z($('links'),20); Z($('nMach'),70); Z($('nLap'),40);
+Z($('pc1'),120); Z($('pc2'),135); Z($('pc3'),150); Z($('syncHd'),110); [0,1,2].forEach(i=>Z($('fly'+i),140));
+Z($('tg1'),90); Z($('tg2'),100); Z($('tg3'),110); Z($('vault'),30); Z($('vlab'),30); Z($('key'),120);
+Z($('agentCard'),140); Z($('route'),110); Z($('exNode'),110); Z($('exOk'),110);
+document.querySelectorAll('.exn').forEach((e,i)=>Z(e,30+i*15)); Z($('clk'),120); Z($('k10lap'),-30);
+// K10 lines: exchange nodes -> machine
+const EXN=[[520,430],[480,670],[1420,430],[1460,670]], MC=[960,530];
+$('exLines').innerHTML=EXN.map(([x,y],i)=>`<line id="exl${i}" x1="${x}" y1="${y}" x2="${MC[0]}" y2="${MC[1]}" stroke="#15171A" stroke-opacity=".18" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><circle id="exd${i}" r="7" fill="#07B56A"/>`).join('');
+const MOON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15171A" stroke-width="2.2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+const SUN='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2A33A" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+function initPaths(){ // machine -> phone link from live layout (all rigs flat at load)
+  const m=$('nMach').querySelector('.mini').getBoundingClientRect();
+  const x0=m.right+8,y0=m.top+m.height/2, x1=742,y1=420;
+  lkPhone.setAttribute('d',`M${x0} ${y0} C ${x0+110} ${y0}, ${x1-120} ${y1}, ${x1} ${y1}`); LKP=lkPhone.getTotalLength();
+} Z($('phShadow'),-60);
+Z($('ghosts'),-220); Z($('avR'),10); Z($('k6av'),60);
+Z($('chartGrid'),-120); Z($('k10m'),70);
+Z($('br1'),-60); Z($('br2'),-100); Z($('k11av'),40);
+
+const sm=x=>x*x*(3-2*x);            // smoothstep
+const sm2=x=>x*x*x*(x*(x*6-15)+10); // smootherstep, for whip pans
+/* camera per scene: rx (top away, +), ry (unified: -), s (dolly), x/y (pan) */
+function camFor(id,t){
+  let rx=0,ry=0,rz=0,s=1,x=0,y=0;
+  if(id==='S2'){ const a=sm2(p01(t,6.95,8.1));          // flat at the match cut, then swing into 3D
+    const d=p01(t,8.1,11.5);
+    rx=a*lerp(11,7,d); ry=a*lerp(-17,-9,d); rz=a*lerp(-1.2,-.4,d); s=lerp(1,1.05,sm(p01(t,7,11.5))); y=a*-10; }
+  else if(id==='S3'){ const d=sm(p01(t,11.3,14.7)); rx=lerp(14,6,d); ry=lerp(-20,-8,d); s=lerp(1.1,1,sm(p01(t,11.3,12.6))); }
+  else if(id==='S4'){ const d=p01(t,14.3,21.7);
+    rx=lerp(9,4,d); ry=lerp(-14,-5,d); s=1;
+    // push toward the dialog while it is open, then ease back
+    const pin=sm2(p01(t,16.9,17.6)), pout=sm2(p01(t,19.45,20.2)), pk=pin*(1-pout);
+    s+=0.06*pk; x-=10*pk; y-=10*pk; ry+=4*pk; rx-=2*pk; }
+  else if(id==='S5'){
+    if(t<23.5){ const d=sm(p01(t,21.3,23.5)); rx=lerp(16,8,d); ry=lerp(-18,-8,d); s=lerp(1.08,1,d); }
+    else { const d=sm2(p01(t,23.5,24.6)); rx=lerp(9,0,d); ry=lerp(-10,0,d); s=lerp(1.06,1,d); } }
+  return {rx,ry,rz,s,x,y};
+}
+/* transitions: [time, from, to, direction] – whip pan with overlap, outgoing leaves toward dir, incoming arrives from -dir */
+const TRANS=[[11.5,'S2','S3',[0,-1]],[14.5,'S3','S4',[-1,0]],[21.5,'S4','S5',[0,1]]];
+const TW=.34; // half-width of the overlap
+function camTransform(c,extra){
+  const e=extra||{rx:0,ry:0,x:0,y:0,s:1,z:0};
+  return `translate3d(${(c.x+e.x).toFixed(2)}px,${(c.y+e.y).toFixed(2)}px,${(e.z||0).toFixed(1)}px) scale(${(c.s*e.s).toFixed(4)}) rotateX(${(c.rx+e.rx).toFixed(3)}deg) rotateY(${(c.ry+e.ry).toFixed(3)}deg) rotateZ(${c.rz.toFixed(3)}deg)`;
+}
+
+const scenes={S2:[6.5,11.5],S3:[11.5,14.5],S4:[14.5,21.5],S5:[21.5,28.95]};
+const OUT0=23.5, OUT1=26.0, SHIFT=OUT1-OUT0, FULL_END=31.4;
+const AIG=[[0,2.5,'AIGC · K1 · 合上笔记本','傍晚，家里窗边的书桌。<br>他合上笔记本，起身。'],[2.5,4.5,'AIGC · K2 · 出门','穿上外套，推门走进黄昏的街道。'],
+  [4.5,6.5,'AIGC · K3 · 掏出手机','安静的晚间地铁上，他掏出手机，<br>屏幕亮起（空白屏，K4 从这里匹配剪辑）。'],
+  [23.5,26.0,'AIGC · 片尾 · 回到家','夜里回到家，笔记本还合着放在桌上。<br>他没打开它，靠进沙发看手机，放松地笑了。']];
+const VO=[[0.3,2.02,"Your agent gets its own computer."],[2.8,3.6,"Close your laptop"],[4.7,5.49,"and head out."],[6.75,7.48,"Open your phone."],[8.85,10.14,"It's right where you left it."],[11.95,13.32,"It runs for you alone."],[14.75,16.09,"Your funds don't wait on it."],[17.5,18.57,"Close a position"],[19.62,20.08,"while it's off."],[21.45,23.53,"Close to the markets, around the clock."],[26.3,26.82,"Minara."]];
+window.PREVIEW=false;
+function seek(t){
+  const aig=AIG.find(a=>t>=a[0]&&t<a[1]);
+  if(false){const v=VO.find(a=>t>=a[0]&&t<a[1]+.15);show($('voStrip'),!!v);if(v)$('voStrip').textContent='VO  '+v[2];}
+  show($('AIG'),!!aig); show($('voStrip'),0);
+  if(aig){for(const k in scenes)show($(k),0);show($('bgLayer'),0);show($('tag'),0);
+    $('aigNote').textContent=aig[2]+'  ·  '+(aig[1]-aig[0]).toFixed(1)+'s';$('aigDesc').innerHTML=aig[3];
+    const h=$('h1'); if(t<2.5){h.style.display='';h.style.color='#fff';headline(h,t,1.1,2.4);} else h.style.display='none';
+    return;}
+  $('h1').style.display='none';
+  seekMain(t>=OUT1?t-SHIFT:t);
+}
+function seekMain(t){
+  if(window.PREVIEW!==undefined && !PREVIEW) $('voStrip').style.display='none';
+  // which scenes are on screen (overlap around whip pans)
+  const vis={};
+  for(const k in scenes) vis[k]=t>=scenes[k][0]&&t<scenes[k][1];
+  let tr=null;
+  for(const T of TRANS){ if(Math.abs(t-T[0])<TW){ tr=T; vis[T[1]]=vis[T[2]]=true; } }
+  for(const k in scenes) show($(k),vis[k]);
+  // reset every rig to identity so layout measurements inside the scenes are flat
+  for(const k in scenes){ $(k).style.perspective='none'; $(k).style.transform=''; $('cam'+k).style.transform=''; $(k).style.filter=''; $(k).style.opacity=''; }
+  $('phoneTilt').style.transform='';
+  // background dot grid: shown for S2/S3/S5
+  const bg=vis.S2||vis.S3||vis.S5; show($('bgLayer'),bg);
+  show($('tag'),0);
+  if(vis.S2) s2(Math.min(t,11.5+TW));
+  if(vis.S3) s3(Math.max(11.5,Math.min(t,14.5+TW)));
+  if(vis.S4) s4(Math.max(14.5,Math.min(t,21.5+TW)));
+  if(vis.S5) s5(Math.max(21.5,t));
+  if(vis.S2) phoneRig(Math.min(t,11.5+TW));
+  for(const k in scenes) $(k).style.perspective='';
+  // camera
+  let gx=0,gy=0;
+  for(const k in scenes){ if(!vis[k]) continue;
+    const c=camFor(k,t); let e={rx:0,ry:0,x:0,y:0,s:1,z:0}, op=1, blur=0;
+    if(tr&&(k===tr[1]||k===tr[2])){
+      const q=sm2(p01(t,tr[0]-TW,tr[0]+TW)); const [dx,dy]=tr[3];
+      const out=k===tr[1], u=out?q:q-1;              // out: 0→1 , in: -1→0
+      e.x=dx*u*1920*1.05; e.y=dy*u*1080*1.1;
+      e.ry=-dx*u*26; e.rx=dy*u*22; e.z=-Math.abs(u)*260;
+      const v=Math.sin(q*Math.PI); blur=v*7; op=out?1-sm(p01(q,.7,1)):sm(p01(q,0,.3));
+      if(k===tr[2]){ gx=e.x; gy=e.y; }
+      $(k).style.transform=`translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`; e.x=0; e.y=0;
+    }
+    $('cam'+k).style.transform=camTransform(c,e);
+    if(blur>.2) $(k).style.filter=`blur(${blur.toFixed(2)}px)`;
+    if(op<1) $(k).style.opacity=op.toFixed(3);
+    if(k==='S4'){ $('wall').style.translate=`${(c.ry*3).toFixed(1)}px ${(-c.rx*2).toFixed(1)}px`; }
+  }
+  $('grid').style.transform=`translate(${((-t*6+gx*.15)%32).toFixed(2)}px,${((-t*3+gy*.15)%32).toFixed(2)}px)`;
+}
+/* phone's own tilt on top of the camera: flat for the match cut, then a slow 3D sway; a lean toward camera when the app opens */
+function phoneRig(t){
+  const a=sm2(p01(t,6.95,8.0));
+  const ry=a*(-16+5*Math.sin((t-8)*0.9)) + 9*Math.sin(Math.PI*p01(t,6.9,7.6))*(1-a*.5);
+  const rx=a*(7+2.5*Math.sin((t-8)*1.3+.6));
+  const rz=a*(-2+1.2*Math.sin((t-8)*0.7));
+  const lift=a*(18*Math.sin((t-8)*1.1));
+  $('phoneTilt').style.transform=`translateY(${(-lift*.4).toFixed(2)}px) translateY(${(-24*a).toFixed(1)}px) translateZ(${(-70*a).toFixed(1)}px) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg) rotateZ(${rz.toFixed(3)}deg)`;
+  // body thickness: the slab's side shows on the far edge, so offset a body copy against the tilt
+  const T=20, ry2=ry+camFor('S2',t).ry, rx2=rx+camFor('S2',t).rx;
+  $('pedge').style.transform=`translate(${(-T*Math.sin(ry2*Math.PI/180)).toFixed(2)}px,${(T*Math.sin(rx2*Math.PI/180)).toFixed(2)}px)`;
+  // glare follows the angle of the glass
+  $('glare').style.transform=`translateX(${(ry*14+rx*6).toFixed(1)}px)`;
+  $('glare').style.opacity=(0.35+0.65*a).toFixed(3);
+  const sh=$('phShadow'); sh.style.opacity=(a*.9).toFixed(3); sh.style.transform=`scaleX(${(1+ry/120).toFixed(3)})`;
+}
+
+/* ---------------- S2 ---------------- */
+function s2(t){
+  // phone: match cut in big, settles to centre
+  const a=outC(p01(t,6.6,7.15));
+  const push=1+0.03*p01(t,8.5,11.5);
+  const sc=lerp(1.71,1,a)*push;
+  S($('phoneWrap'),{transform:`translateY(${lerp(232,0,a)}px) scale(${sc})`});
+  // rings + glow
+  [$('r1'),$('r2')].forEach((r,i)=>{const d=[720,980][i];S(r,{width:d+'px',height:d+'px',marginLeft:-d/2+'px',marginTop:-d/2+'px',
+    opacity:(outC(p01(t,6.8+i*.15,7.4+i*.15))).toFixed(3),transform:`scale(${lerp(.9,1,outC(p01(t,6.8+i*.15,7.6+i*.15)))*(1+.01*Math.sin(t*2+i))})`});});
+  S($('glow'),{opacity:outC(p01(t,6.6,7.2))});
+  // side nodes
+  const nIn=(el,t0,dx)=>{const q=outQ(p01(t,t0,t0+.5));S(el,{opacity:q,transform:`translateX(${(1-q)*dx}px)`});};
+  nIn($('nMach'),7.0,-40); nIn($('nLap'),7.15,-40);
+  $('zz').style.opacity=(.5+.5*Math.sin(t*4)).toFixed(2);
+  $('zz').setAttribute('transform',`translate(0 ${-((t*10)%6)})`);
+  $('lkHome').style.opacity=0;
+  const lp=outC(p01(t,7.0,7.4)); lkPhone.style.strokeDashoffset=0;
+  lkPhone.style.opacity=(lp*.35+.65*p01(t,8.3,8.6)*lp).toFixed(3);
+  // mini LED: amber pulse while waking, green from 8.4
+  const awake=t>=8.4;
+  const pulse=.55+.45*Math.sin(t*9);
+  S($('miniLed'),{background:awake?'#07B56A':'#F2A33A',opacity:awake?1:pulse.toFixed(2),boxShadow:awake?'0 0 14px #07B56A':'0 0 10px rgba(242,163,58,.6)'});
+  // wake signal: phone -> cloud (amber pulses), then data flows cloud -> phone (green)
+  [7.0,7.45,7.9].forEach((t0,i)=>{const c=$(i%2?'sigUp2':'sigUp');const q=p01(t,t0,t0+.45);
+    if(t>=t0&&t<t0+.45){const pt=lkPhone.getPointAtLength((1-inOut(q))*LKP);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('opacity',Math.sin(q*Math.PI).toFixed(3));}
+    else if(!(t>=[7.0,7.45,7.9][i^1]&&t<[7.0,7.45,7.9][i^1]+.45)&&!(i===0&&t>=7.9&&t<8.35)) c.setAttribute('opacity',0);});
+  if(t>=8.35){$('sigUp').setAttribute('opacity',0);$('sigUp2').setAttribute('opacity',0);}
+  const fl=[...$('flow').children], fon=p01(t,8.4,8.6)*(1-p01(t,11.2,11.5));
+  fl.forEach((c,i)=>{const u=((t*.9)+i/fl.length)%1;const pt=lkPhone.getPointAtLength(u*LKP);
+    c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('opacity',(fon*Math.sin(u*Math.PI)).toFixed(3));});
+  // the morning chat drops from the cloud into the phone
+  const end=lkPhone.getPointAtLength(LKP), st0=lkPhone.getPointAtLength(0);
+  [0,1,2].forEach(i=>{const el=$('fly'+i), t0=8.28+i*.12, q=inOut(p01(t,t0,t0+.55));
+    let x,y; if(q<.7){const pt=lkPhone.getPointAtLength((q/.7)*LKP);x=pt.x;y=pt.y;} else {const r=(q-.7)/.3;x=lerp(end.x,930,r);y=lerp(end.y,250+i*110,r);}
+    if(q===0){x=st0.x;y=st0.y;}
+    const op=t<t0?0:(1-p01(q,.8,1));
+    S(el,{opacity:op.toFixed(3),transform:`translate(${(x-100).toFixed(1)}px,${(y-29).toFixed(1)}px) scale(${lerp(.9,.6,q).toFixed(3)})`});});
+  // synced chips on the right
+  const hd=outQ(p01(t,8.85,9.2)); S($('syncHd'),{opacity:hd.toFixed(3),transform:`translateY(${(1-hd)*10}px)`});
+  [['pc1',8.95],['pc2',9.1],['pc3',9.25]].forEach(([id,t0],i)=>{const el=$(id);const q=outQ(p01(t,t0,t0+.5));
+    S(el,{opacity:q.toFixed(3),transform:`translate(${((1-q)*50).toFixed(1)}px,${(Math.sin(t*1.6+i*1.3)*5).toFixed(1)}px)`});
+    const k=el.querySelector('.okb'); k.style.transform=`scale(${outBack(p01(t,t0+.3,t0+.6)).toFixed(3)})`;});
+  // --- phone screen ---
+  const sbDark=t>=6.98; $('sb').style.color=sbDark?'#15171A':'#fff'; $('homeInd').style.background=sbDark?'#15171A':'#fff';
+  // tap ripple on Minara icon at 6.9
+  const ic=$('mIcon').querySelector('.t'), icr=ic.getBoundingClientRect(), scr=document.querySelector('.scr').getBoundingClientRect();
+  const k=scr.width/408; // screen css width 408 (440-32)
+  const icx=(icr.left+icr.width/2-scr.left)/k, icy=(icr.top+icr.height/2-scr.top)/k;
+  const rp=p01(t,6.88,7.2); S($('tapRip'),{left:icx+'px',top:icy+'px',opacity:rp>0&&rp<1?(.9*(1-rp)).toFixed(2):0,transform:`scale(${.3+rp})`});
+  S(ic,{transform:`scale(${t>=6.86&&t<6.98?.9:1})`});
+  // app zooms open from the icon
+  const op=outQ(p01(t,6.95,7.3));
+  show($('app'),t>=6.95);
+  S($('app'),{transformOrigin:`${icx}px ${icy}px`,transform:`scale(${lerp(.18,1,op)})`,borderRadius:lerp(20,0,op)/lerp(.18,1,op)+'px',opacity:clamp(op*3).toFixed(3)});
+  // splash
+  const spOut=p01(t,8.3,8.5);
+  S($('splash'),{opacity:(1-spOut).toFixed(3),transform:`scale(${1-spOut*.06})`});
+  $('spinArc').setAttribute('transform',`rotate(${t*420} 100 100)`);
+  const st=outC(p01(t,7.2,7.5)); S($('spT'),{opacity:st,transform:`translateY(${(1-st)*10}px)`});
+  const sb2=outC(p01(t,7.35,7.65)); S($('spB'),{opacity:sb2,transform:`translateY(${(1-sb2)*10}px)`});
+  // chat
+  show($('chat'),t>=8.45);
+  const ci=(el,t0,dy=18)=>{const q=outQ(p01(t,t0,t0+.4));S(el,{opacity:q.toFixed(3),transform:`translateY(${(1-q)*dy}px)`});};
+  ci($('chd'),8.45,-10); ci($('sysc'),8.55,-8); ci($('bu'),8.55); ci($('ba'),8.75); ci($('card'),9.0);
+  ci($('ci1'),9.15,8); ci($('ci2'),9.3,8); ci($('ci3'),9.45,8); ci($('cpx'),8.6,20);
+  caption($('cap5'),t,9.0,11.3);
+}
+
+/* ---------------- S3 ---------------- */
+function s3(t){
+  // ghost machines fade away, leaving one
+  [...$('ghosts').children].forEach(g=>{const d=+g.dataset.d;const q=outC(p01(t,11.5,11.75))*(1-.72*p01(t,11.7+d*.5,12.0+d*.5));
+    S(g,{opacity:q.toFixed(3),transform:`scale(${lerp(1,.9,p01(t,11.7+d*.5,12.0+d*.5))})`});});
+  const av=outBack(p01(t,11.5,11.95)); S($('k6av'),{transform:`scale(${lerp(.85,1,av)})`,opacity:clamp(p01(t,11.5,11.7))});
+  const m=outQ(p01(t,11.6,12.1)); S($('k6m'),{opacity:m,transform:`translateX(${(1-m)*80}px)`});
+  const lp=p01(t,11.8,12.3); const ln=$('k6line'); ln.setAttribute('x2',lerp(740,1000,outC(lp))); ln.style.opacity=lp>0?1:0;
+  // pulse travels avatar → machine
+  const pu=p01(t,12.15,12.5); const pc=$('k6pulse'); pc.setAttribute('cx',lerp(740,1000,inOut(pu))); pc.setAttribute('cy',500);
+  pc.setAttribute('opacity',pu>0&&pu<1?1:0);
+  // LED lights at 12.5 with halo rings
+  const on=t>=12.5; const led=$('k6m').querySelector('.led');
+  S(led,{background:on?'#07B56A':'#3a3d42',boxShadow:on?`0 0 ${14+6*Math.sin(t*5)}px #07B56A`:'none'});
+  [...$('k6m').querySelectorAll('.halo i')].forEach((h,i)=>{const q=p01(t,12.5+i*.35,13.4+i*.35);const d=lerp(18,110,outC(q));
+    S(h,{width:d+'px',height:d+'px',left:-d/2+'px',top:-d/2+'px',opacity:q>0&&q<1?(1-q).toFixed(3):0});});
+  // lock shackle closes at 12.6
+  const sh=outBack(p01(t,12.55,12.8)); $('shackle').setAttribute('transform',`translate(0 ${lerp(-4,0,sh)})`);
+  // code lines shimmer
+  [...$('k6m').querySelectorAll('.ln b')].forEach((b,i)=>{b.style.left=(((t*260)+i*70)%420-90)+'px';});
+  // ring around avatar
+  const rr=outC(p01(t,11.6,12.3)); S($('avR'),{width:'260px',height:'260px',marginLeft:'-130px',marginTop:'-130px',opacity:rr*.8,transform:`scale(${lerp(.8,1,rr)})`});
+  const ow=outBack(p01(t,12.05,12.4)); S($('k6m').querySelector('.owner'),{transform:`scale(${ow.toFixed(3)})`});
+  [['tg1',12.55],['tg2',12.8],['tg3',13.05]].forEach(([id,t0])=>{const q=outQ(p01(t,t0,t0+.45));S($(id),{opacity:q.toFixed(3),transform:`translateX(${((1-q)*40).toFixed(1)}px)`});});
+  const vq=outQ(p01(t,12.95,13.35)); [$('vault'),$('vlab')].forEach(e=>S(e,{opacity:vq.toFixed(3),transform:`translateY(${((1-vq)*24).toFixed(1)}px)`}));
+  const kq=inOut(p01(t,13.3,13.8)), kop=outC(p01(t,13.15,13.3))*(1-p01(t,13.8,13.95));
+  S($('key'),{opacity:kop.toFixed(3),transform:`translate(${(lerp(1210,1195,kq)-27).toFixed(1)}px,${(lerp(600,780,kq)-27-60*Math.sin(kq*Math.PI)).toFixed(1)}px) rotate(${lerp(-30,45,kq).toFixed(1)}deg) scale(${lerp(1,.6,p01(kq,.7,1)).toFixed(3)})`});
+  $('dial').style.transform=`rotate(${(180*inOut(p01(t,13.8,14.2))).toFixed(1)}deg)`;
+  headline($('h6'),t,11.8,14.3);
+}
+
+/* ---------------- S4 ---------------- */
+function s4(t){
+  const w=outQ(p01(t,14.5,14.95)); S($('win'),{opacity:clamp(w*2),transform:`translateY(${(1-w)*40}px) scale(${lerp(.97,1,w)})`});
+  $('wall').style.transform=`scale(${1.04-0.04*outC(p01(t,14.5,21.5))})`;
+  const bn=outQ(p01(t,14.8,15.2)); S($('banner'),{opacity:bn,transform:`translateY(${(1-bn)*-12}px)`});
+  // banner emphasis after the close
+  const br=p01(t,20.0,20.9); S($('bannerRing'),{borderColor:`rgba(21,23,26,${(br>0&&br<1?Math.sin(br*Math.PI)*.35:0).toFixed(3)})`});
+  // row collapse + empty state
+  const rc=inOut(p01(t,19.55,19.85)); S($('btcRow'),{height:lerp(76,0,rc)+'px',opacity:1-rc,borderBottomWidth:rc>=1?'0':'1px'});
+  const em=outC(p01(t,19.8,20.1)); S($('empty'),{opacity:em,transform:`translateY(${(1-em)*10}px)`});
+  // Market button press
+  const mp=t>=16.45&&t<16.6; S($('mktBtn'),{transform:`scale(${mp?.93:1})`});
+  // dialog
+  const dIn=outQ(p01(t,17.0,17.3)), dOut=p01(t,19.5,19.7);
+  const dv=t>=17.0&&t<19.7; show($('dlg'),dv); show($('shade'),dv);
+  $('shade').style.opacity=(dIn*(1-dOut)).toFixed(3);
+  S($('dlg'),{opacity:(dIn*(1-dOut)).toFixed(3),transform:`translate(-50%,-50%) translateY(${(1-dIn)*40}px) scale(${lerp(.96,1,dIn)-dOut*.04})`});
+  const dz=110*dIn*(1-dOut); Z($('dlg'),dz);
+  $('dlg').style.boxShadow=`0 ${30+40*dIn}px ${80+60*dIn}px rgba(0,0,0,${(.18+.1*dIn).toFixed(3)})`;
+  const sp=inOut(p01(t,17.4,18.2));
+  $('knob').style.left=(sp*100)+'%'; $('sfill').style.width=(sp*100)+'%';
+  [...$('slider').querySelectorAll('.tick')].forEach((k,i)=>k.classList.toggle('on',sp*100>=i*20-0.01));
+  $('qty').textContent=(0.5*sp).toFixed(2); $('pct').textContent=Math.round(sp*100)+'%';
+  $('epnl').textContent='+$'+(650*sp).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const sub=t>=19.0; show($('subSpin'),sub); $('confirmTxt').textContent=sub?'Submitting…':'Confirm close';
+  $('subSpin').setAttribute('transform',`rotate(${t*500})`);
+  S($('confirmBtn'),{transform:`scale(${t>=18.85&&t<19.0?.95:1})`,opacity:sub?.85:1});
+  // agent card: off the whole time
+  const ac=outQ(p01(t,14.7,15.15)); S($('agentCard'),{opacity:ac.toFixed(3),transform:`translateX(${((1-ac)*-40).toFixed(1)}px)`});
+  $('aczz').style.transform=`translateY(${(-((t*10)%6)).toFixed(1)}px)`; $('aczz').style.opacity=(.5+.5*Math.sin(t*4)).toFixed(2);
+  const still=t>=19.85; $('acTx').textContent=still?'Still off':'Off';
+  const rg=p01(t,19.85,20.9); S($('acRing'),{opacity:(rg>0&&rg<1?Math.sin(rg*Math.PI):0).toFixed(3),transform:`scale(${lerp(1,1.25,rg).toFixed(3)})`});
+  S($('acSt'),{transform:`scale(${(1+.08*Math.sin(Math.PI*p01(t,19.85,20.25))).toFixed(3)})`});
+  // order route: Confirm close -> exchange, never touching the agent
+  if(t>=17.3&&t<19.45) window.CF=rectOf($('confirmBtn'));
+  const ex=rectOf($('exNode').querySelector('.c'));
+  const en=outBack(p01(t,18.45,18.8)); S($('exNode'),{opacity:clamp(en).toFixed(3),transform:`scale(${(lerp(.7,1,clamp(en))).toFixed(3)})`});
+  const rOn=t>=18.92&&t<20.6&&window.CF;
+  show($('route'),!!rOn);
+  if(rOn){const c=window.CF; const rp=$('routeP');
+    rp.setAttribute('d',`M${c.x+60} ${c.y} C ${c.x+360} ${c.y-30}, ${ex.x-160} ${ex.y+300}, ${ex.x} ${ex.y+60}`);
+    const L=rp.getTotalLength(); rp.style.strokeDasharray=L; rp.style.strokeDashoffset=(L*(1-outC(p01(t,18.92,19.3)))).toFixed(1);
+    const dq=inOut(p01(t,19.0,19.45)); const pt=rp.getPointAtLength(dq*L);
+    ['routeD','routeG'].forEach(id=>{$(id).setAttribute('cx',pt.x);$(id).setAttribute('cy',pt.y);$(id).setAttribute('opacity',t<19.5?1:0);});
+    $('route').style.opacity=(1-p01(t,20.2,20.6)).toFixed(3);}
+  const eo=outBack(p01(t,19.45,19.75)); S($('exOk'),{opacity:clamp(eo*2).toFixed(3),transform:`translateY(${((1-eo)*14).toFixed(1)}px) scale(${lerp(.8,1,clamp(eo)).toFixed(3)})`});
+  // toast
+  const to=outQ(p01(t,19.7,20.05)); S($('toast'),{opacity:to,transform:`translateX(${(1-to)*60}px)`});
+  $('tick').style.strokeDashoffset=22*(1-outC(p01(t,19.8,20.1)));
+  // cursor path (positions from live layout)
+  const m=rectOf($('mktBtn')), kn=rectOf($('knob')), cf=rectOf($('confirmBtn'));
+  const start={x:1180,y:760};
+  const knobAt=pp=>{const s=$('slider').getBoundingClientRect();return{x:s.left+s.width*pp,y:s.top+s.height/2};};
+  let c=start, vis=1;
+  if(t<15.6) c=start;
+  else if(t<16.4){const q=inOut(p01(t,15.6,16.4));c={x:lerp(start.x,m.x,q),y:lerp(start.y,m.y,q)};}
+  else if(t<17.15) c=m;
+  else if(t<17.4){const k0=knobAt(0);const q=inOut(p01(t,17.15,17.4));c={x:lerp(m.x,k0.x,q),y:lerp(m.y,k0.y,q)};}
+  else if(t<18.25) c=knobAt(sp);
+  else if(t<18.8){const k1=knobAt(1);const q=inOut(p01(t,18.25,18.8));c={x:lerp(k1.x,cf.x,q),y:lerp(k1.y,cf.y,q)};}
+  else c=cf;
+  if(t>=19.5) vis=1-p01(t,19.5,19.7);
+  S($('cursor'),{transform:`translate(${c.x-6}px,${c.y-4}px) scale(${(t>=16.45&&t<16.58)||(t>=18.85&&t<18.98)||(t>=17.4&&t<18.2)?.88:1})`,opacity:(vis*clamp(p01(t,15.3,15.6))).toFixed(3)});
+  const cz=t<17.0?0:dz; Z($('cursor'),cz+2); Z($('click'),cz+1);
+  // click ripples at 16.5 and 18.9
+  let ck=null; if(t>=16.48&&t<16.9) ck=[16.48,m]; else if(t>=18.88&&t<19.3) ck=[18.88,cf];
+  if(ck){const q=p01(t,ck[0],ck[0]+.4);S($('click'),{display:'',left:ck[1].x+'px',top:ck[1].y+'px',opacity:(1-q).toFixed(3),transform:`scale(${lerp(.3,1.2,outC(q))})`});}
+  else $('click').style.display='none';
+  caption($('cap7'),t,14.8,16.9); caption($('cap9'),t,17.95,20.4);
+}
+
+/* ---------------- S5 ---------------- */
+function s5(t){
+  const k10=t<23.5; show($('k10'),k10); show($('k11'),!k10); show($('chartGrid'),k10);
+  show($('h10'),k10); ['h11','cta11','endName','endUrl','nfa','chips11'].forEach(i=>show($(i),!k10));
+  if(k10){
+    const m=outQ(p01(t,21.5,21.95)); S($('k10m'),{opacity:m,transform:`translateY(${(1-m)*20}px) scale(${lerp(.94,1,m)})`});
+    [...$('k10m').querySelectorAll('.halo i')].forEach((h,i)=>{const per=.9;const q=(((t-21.6)/per)+i/3)%1;const d=lerp(18,140,outC(q));
+      S(h,{width:d+'px',height:d+'px',left:-d/2+'px',top:-d/2+'px',opacity:(t>21.6?(1-q)*.8:0).toFixed(3)});});
+    [...$('k10m').querySelectorAll('.ln b')].forEach((b,i)=>{b.style.left=(((t*260)+i*70)%420-90)+'px';});
+    const lp=p01(t,21.6,23.2); mline.style.strokeDashoffset=ML*(1-lp); mline2.style.strokeDashoffset=ML2*(1-p01(t,21.5,23.3));
+    const hp=mline.getPointAtLength(Math.max(.1,lp*ML));
+    ['mhead','mheadG'].forEach(id=>{$(id).setAttribute('cx',hp.x);$(id).setAttribute('cy',hp.y);$(id).setAttribute('opacity',lp>0?1:0);});
+    $('mheadG').setAttribute('r',16+5*Math.sin(t*8));
+    $('chartGrid').style.opacity=outC(p01(t,21.5,22));
+    document.querySelectorAll('.exn').forEach((e,i)=>{const q=outBack(p01(t,21.65+i*.08,21.95+i*.08));S(e,{opacity:clamp(q*2).toFixed(3),transform:`scale(${clamp(q,0,1.2).toFixed(3)})`});});
+    const lo=outC(p01(t,21.8,22.1));
+    EXN.forEach(([x,y],i)=>{$('exl'+i).style.opacity=lo;const u=((t*1.1)+i*.25)%1;const d=$('exd'+i);
+      d.setAttribute('cx',lerp(x,MC[0],u));d.setAttribute('cy',lerp(y,MC[1],u));d.setAttribute('opacity',(lo*Math.sin(u*Math.PI)).toFixed(3));});
+    const cq=outQ(p01(t,21.75,22.1)); S($('clk'),{opacity:cq.toFixed(3),transform:`translateX(${((1-cq)*-16).toFixed(1)}px)`});
+    const mins=(20*60+12+Math.round(798*inOut(p01(t,21.9,23.2))))%(24*60); const hh=Math.floor(mins/60), mm=mins%60;
+    $('clkT').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+    const ic=(hh>=19||hh<6)?'m':'s'; if($('clkIc').dataset.k!==ic){$('clkIc').innerHTML=ic==='m'?MOON:SUN;$('clkIc').dataset.k=ic;}
+    const lq=outQ(p01(t,21.85,22.25)); S($('k10lap'),{opacity:lq.toFixed(3),transform:`translateX(${((1-lq)*-30).toFixed(1)}px)`});
+    $('zz2').setAttribute('transform',`translate(0 ${-((t*10)%6)})`);
+    headline($('h10'),t,21.7,23.4);
+  } else {
+    const end=t>=25.5;
+    const a=outQ(p01(t,23.5,24.1));
+    const up=end?outQ(p01(t,25.5,25.9)):0;
+    S($('k11av'),{transform:`translateY(${-30*up}px) scale(${lerp(.96,1,a)})`,opacity:clamp(p01(t,23.5,23.7))});
+    [$('br1'),$('br2')].forEach((r,i)=>{const q=p01(t,23.5+i*.25,24.6+i*.25);const d=lerp(170,520,outC(q));
+      S(r,{width:d+'px',height:d+'px',marginLeft:-d/2+'px',marginTop:-d/2-30*up+'px',opacity:q>0&&q<1?((1-q)*.9).toFixed(3):0});});
+    headline($('h11'),t,23.7,25.5); headline($('cta11'),t,23.9,25.5); headline($('chips11'),t,24.15,25.5);
+    const e=outQ(p01(t,25.55,26.05)); S($('endName'),{opacity:e,transform:`translateY(${(1-e)*24}px)`});
+    const e2=outQ(p01(t,25.7,26.2)); S($('endUrl'),{opacity:e2,transform:`translateY(${(1-e2)*24}px)`});
+    $('nfa').style.opacity=outC(p01(t,25.9,26.3));
+    if(!end){ $('endName').style.opacity=0; $('endUrl').style.opacity=0; $('nfa').style.opacity=0; }
+  }
+}
+
+// K1 overlay mode
+function seekK1(t){ show($('AIG'),0); show($('voStrip'),0); show($('tag'),0); const el=$('h1'); el.style.display=''; headline(el,t,0.3,3.0); }
+
+const qs=new URLSearchParams(location.search);
+if(qs.get('preview')) window.PREVIEW=true;
+window.MODE=qs.get('overlay');
+if(MODE){ document.documentElement.classList.add('transparent'); document.body.classList.add('transparent'); show($('bgLayer'),0); for(const k in scenes) show($(k),0); show($('tag'),0);
+  if(MODE==='k1-light'){ $('h1').style.color='#FFFFFF'; $('h1').style.textShadow='0 4px 30px rgba(0,0,0,.35)'; }
+  window.seek=seekK1; }
+else window.seek=qs.get('ui')?seekMain:seek;
+document.fonts.ready.then(()=>{ initPaths(); window.seek(18.0);window.seek(parseFloat(qs.get('t')||'0')||(MODE?2:9.5)); window.READY=true;});
+</script>
+</body></html>
